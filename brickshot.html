@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BRICKSHOT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --plombir: #8AA5D0;
+      --mango: #F0B200;
+      --pistachio: #55A867;
+      --strawberry: #D12E3C;
+      --cream: #FFFDF7;
+      --ink: #1B1D21;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      background-image:
+        radial-gradient(rgba(138, 165, 208, 0.28) 2.5px, transparent 2.5px),
+        radial-gradient(rgba(240, 178, 0, 0.18) 2.5px, transparent 2.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-brick {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    /* LEGO 3D Chunky Card & Button Styles */
+    .lego-card {
+      border: 3px solid var(--ink);
+      box-shadow: 0 6px 0 var(--ink);
+      border-radius: 18px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .lego-btn {
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      border-radius: 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .lego-btn:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 var(--ink);
+    }
+
+    .lego-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .lego-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* LEGO Stud Strip Header Bar */
+    .lego-stud-bar {
+      position: relative;
+      background-image: radial-gradient(circle at 14px 50%, rgba(255,255,255,0.42) 0, rgba(255,255,255,0.42) 6px, rgba(0,0,0,0.22) 7px, transparent 8px);
+      background-size: 28px 100%;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f3efe4;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #8AA5D0;
+      border: 2px solid #1B1D21;
+      border-radius: 10px;
+    }
+
+    /* Camera Flash Animation */
+    @keyframes flashAnim {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .flash-active {
+      animation: flashAnim 0.45s ease-out forwards;
+    }
+
+    /* Interactive Sticker Selection Box */
+    .sticker-item {
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .sticker-item:active {
+      cursor: grabbing;
+    }
+    .sticker-selected {
+      outline: 2.5px dashed #1B1D21;
+      outline-offset: 4px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP LEGO BRICK HEADER -->
+  <header class="sticky top-0 z-40 border-b-4 border-[#1B1D21] bg-[#F0B200] shadow-md">
+    <div class="lego-stud-bar h-3 w-full bg-[#D12E3C] border-b-2 border-[#1B1D21]"></div>
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-[#D12E3C] border-3 border-[#1B1D21] shadow-[0_3px_0_#1B1D21] flex items-center justify-center relative">
+          <!-- 4 LEGO Studs Icon -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#F0B200] border border-[#1B1D21]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#8AA5D0] border border-[#1B1D21]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#55A867] border border-[#1B1D21]"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white border border-[#1B1D21]"></span>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-[#1B1D21] leading-none tracking-tight flex items-center gap-1.5">
+            BRICK<span class="text-white drop-shadow-[2px_2px_0_#1B1D21]">SHOT</span>
+          </h1>
+          <p id="subtitle-text" class="text-xs sm:text-sm font-bold text-[#1B1D21]/85">Every Brick, Every Click.</p>
+        </div>
+      </div>
+
+      <!-- Step Indicator & Language Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Step Pills -->
+        <div class="hidden md:flex items-center gap-1.5 bg-white/90 px-3 py-1.5 rounded-xl border-2 border-[#1B1D21]">
+          <button onclick="goToStep(1)" id="nav-step-1" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#8AA5D0] text-[#1B1D21] border border-[#1B1D21]">1. Layout</button>
+          <span class="font-bold text-xs">→</span>
+          <button onclick="goToStep(2)" id="nav-step-2" class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#1B1D21]/60">2. Snap</button>
+          <span class="font-bold text-xs">→</span>
+          <button onclick="goToStep(3)" id="nav-step-3" class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#1B1D21]/60">3. Studio</button>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="sound-toggle-btn" onclick="toggleSound()" class="lego-btn bg-white px-3 py-2 text-sm flex items-center gap-1.5" title="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <!-- EN / ID Bilingual Toggle -->
+        <div class="flex items-center bg-[#1B1D21] p-1 rounded-xl border-2 border-[#1B1D21]">
+          <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-[#F0B200] text-[#1B1D21]">EN</button>
+          <button id="lang-id" onclick="setLanguage('id')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-white hover:text-[#F0B200]">ID</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION TOAST (NO ALERT()) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200">
+    <div class="bg-[#1B1D21] text-white px-4 py-3 rounded-2xl border-3 border-[#F0B200] shadow-xl flex items-center gap-2.5 text-sm font-bold">
+      <span id="toast-icon">🧱</span>
+      <span id="toast-msg">Message</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== STEP 1: CHOOSE LEGO STRIP LAYOUT ==================== -->
+    <section id="step-1" class="space-y-6">
+      <div class="bg-white lego-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#8AA5D0] border-2 border-[#1B1D21] mb-2" id="step1-badge">STEP 1 OF 3</span>
+          <h2 class="text-2xl sm:text-3xl font-bold" id="step1-title">Choose Your LEGO Strip Layout</h2>
+          <p class="text-sm text-gray-600 mt-1" id="step1-desc">Pick 1 of 6 custom brick frames inspired by classic photobooth & collage strips.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-500" id="preview-color-label">Brick Theme:</span>
+          <div class="flex gap-1.5" id="step1-color-dots">
+            <button onclick="setBrickTheme('strawberry')" class="w-7 h-7 rounded-full bg-[#D12E3C] border-2 border-[#1B1D21] shadow-sm hover:scale-110 transition" title="Strawberry"></button>
+            <button onclick="setBrickTheme('mango')" class="w-7 h-7 rounded-full bg-[#F0B200] border-2 border-[#1B1D21] shadow-sm hover:scale-110 transition" title="Mango"></button>
+            <button onclick="setBrickTheme('pistachio')" class="w-7 h-7 rounded-full bg-[#55A867] border-2 border-[#1B1D21] shadow-sm hover:scale-110 transition" title="Pistachio"></button>
+            <button onclick="setBrickTheme('plombir')" class="w-7 h-7 rounded-full bg-[#8AA5D0] border-2 border-[#1B1D21] shadow-sm hover:scale-110 transition" title="Plombir"></button>
+            <button onclick="setBrickTheme('cream')" class="w-7 h-7 rounded-full bg-[#FFFDF7] border-2 border-[#1B1D21] shadow-sm hover:scale-110 transition" title="Classic White"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 LEGO LAYOUT CARDS GRID -->
+      <div id="layouts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: CAMERA & CAPTURE STUDIO ==================== -->
+    <section id="step-2" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="goToStep(1)" class="lego-btn bg-white px-4 py-2 text-sm flex items-center gap-2">
+          <span>←</span> <span id="btn-back-layouts">Change Layout</span>
+        </button>
+        <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border-2 border-[#1B1D21]">
+          <span class="w-3 h-3 rounded-full bg-[#D12E3C] animate-pulse"></span>
+          <span class="font-bold text-sm" id="selected-layout-badge">Brick Solo (1 Shot)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT/CENTER: LIVE WEBCAM VIEWFINDER -->
+        <div class="lg:col-span-8 bg-white lego-card p-4 sm:p-5 space-y-4">
+          <!-- Camera Top Controls Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-dashed border-gray-200">
+            <!-- Timer Selector -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold uppercase text-gray-500 mr-1" id="lbl-timer">Timer:</span>
+              <button onclick="setTimer(0)" data-timer="0" class="timer-btn lego-btn bg-white px-2.5 py-1 text-xs">0s</button>
+              <button onclick="setTimer(3)" data-timer="3" class="timer-btn lego-btn bg-[#F0B200] px-2.5 py-1 text-xs">3s</button>
+              <button onclick="setTimer(5)" data-timer="5" class="timer-btn lego-btn bg-white px-2.5 py-1 text-xs">5s</button>
+              <button onclick="setTimer(10)" data-timer="10" class="timer-btn lego-btn bg-white px-2.5 py-1 text-xs">10s</button>
+            </div>
+
+            <!-- Mirror & Upload Fallback -->
+            <div class="flex items-center gap-2">
+              <button onclick="toggleMirror()" id="btn-mirror" class="lego-btn bg-[#8AA5D0] px-3 py-1.5 text-xs flex items-center gap-1">
+                <span>⇄</span> <span id="lbl-mirror">Mirror: ON</span>
+              </button>
+              <label class="lego-btn bg-[#55A867] text-white px-3 py-1.5 text-xs flex items-center gap-1 cursor-pointer">
+                <span>📁</span> <span id="lbl-upload">Upload Photo</span>
+                <input type="file" id="photo-upload-input" accept="image/*" multiple class="hidden" onchange="handleFileUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Viewfinder Box -->
+          <div class="relative w-full aspect-[4/3] bg-[#1B1D21] rounded-2xl border-4 border-[#1B1D21] overflow-hidden flex items-center justify-center">
+            <video id="webcam-video" autoplay playsinline muted class="w-full h-full object-cover transform -scale-x-100"></video>
+
+            <!-- Fallback message if camera blocked/unavailable -->
+            <div id="camera-fallback" class="hidden absolute inset-0 bg-[#1B1D21] text-white p-6 flex flex-col items-center justify-center text-center space-y-3">
+              <div class="text-4xl">📷</div>
+              <p class="font-bold text-lg" id="cam-err-title">Camera Not Detected or Permission Denied</p>
+              <p class="text-xs text-gray-300 max-w-md" id="cam-err-desc">No worries! You can upload photos directly from your device using the green "Upload Photo" button above.</p>
+              <button onclick="initCamera()" class="lego-btn bg-[#F0B200] text-[#1B1D21] px-4 py-2 text-xs mt-2" id="btn-retry-cam">Retry Camera</button>
+            </div>
+
+            <!-- Countdown Overlay -->
+            <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/35 flex items-center justify-center pointer-events-none">
+              <div id="countdown-number" class="w-28 h-28 rounded-3xl bg-[#F0B200] border-4 border-[#1B1D21] shadow-[0_8px_0_#1B1D21] flex items-center justify-center text-6xl font-brick font-bold text-[#1B1D21]">
+                3
+              </div>
+            </div>
+
+            <!-- White Shutter Flash Overlay -->
+            <div id="flash-overlay" class="pointer-events-none absolute inset-0 bg-white opacity-0"></div>
+
+            <!-- Corner Viewfinder Framing Guides -->
+            <div class="pointer-events-none absolute inset-4 border-2 border-white/40 rounded-xl flex flex-col justify-between p-3">
+              <div class="flex justify-between items-center">
+                <span class="bg-[#D12E3C] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md border border-[#1B1D21]" id="shot-progress-pill">SHOT 1 / 1</span>
+                <span class="bg-black/60 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md" id="active-filter-badge">Filter: Normal</span>
+              </div>
+              <div class="text-center">
+                <span id="capture-hint" class="bg-black/55 text-white text-xs px-3 py-1 rounded-full">Click the red shutter button when ready!</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Pills Bar -->
+          <div class="space-y-1.5">
+            <span class="text-xs font-bold uppercase text-gray-500" id="lbl-filters">Photo Filters:</span>
+            <div class="flex flex-wrap gap-2" id="filter-buttons-container">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Big Shutter Action Row -->
+          <div class="pt-2 flex flex-wrap items-center justify-center gap-4">
+            <button id="btn-shutter" onclick="startCaptureSequence()" class="lego-btn bg-[#D12E3C] text-white px-8 py-4 text-lg flex items-center gap-3">
+              <span class="w-5 h-5 rounded-full bg-white border-2 border-[#1B1D21] inline-block"></span>
+              <span id="lbl-shutter">TAKE PHOTO</span>
+            </button>
+
+            <button id="btn-retake-last" onclick="retakeLastShot()" class="hidden lego-btn bg-[#F0B200] text-[#1B1D21] px-5 py-4 text-sm flex items-center gap-2">
+              <span>↺</span> <span id="lbl-retake">Retake Last</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: CAPTURED SLOTS TRAY -->
+        <div class="lg:col-span-4 bg-white lego-card p-5 space-y-4">
+          <div class="flex items-center justify-between border-b-2 border-[#1B1D21] pb-3">
+            <h3 class="text-xl font-bold" id="lbl-captured-shots">Captured Shots</h3>
+            <button onclick="resetAllShots()" class="text-xs font-bold text-[#D12E3C] hover:underline" id="lbl-clear-all">Clear All</button>
+          </div>
+
+          <div id="captured-slots-list" class="grid grid-cols-2 gap-3">
+            <!-- Shot thumbnails rendered here -->
+          </div>
+
+          <div class="pt-3 border-t-2 border-dashed border-gray-200">
+            <button id="btn-proceed-studio" onclick="goToStep(3)" disabled class="w-full lego-btn bg-[#55A867] text-white py-3.5 text-base flex items-center justify-center gap-2">
+              <span id="lbl-decorate">Decorate Strip</span> <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: LEGO STRIP DECORATION & EXPORT STUDIO ==================== -->
+    <section id="step-3" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="goToStep(2)" class="lego-btn bg-white px-4 py-2 text-sm flex items-center gap-2">
+          <span>←</span> <span id="btn-back-camera">Back to Camera</span>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadStripPNG()" class="lego-btn bg-[#55A867] text-white px-6 py-2.5 text-sm sm:text-base flex items-center gap-2">
+            <span>⬇️</span> <span id="lbl-download">Download High-Res PNG</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- LEFT / CENTER: INTERACTIVE LEGO STRIP WORKSPACE -->
+        <div class="lg:col-span-7 bg-[#EBF0F7] lego-card p-4 sm:p-6 flex flex-col items-center justify-center min-h-[540px] relative">
+          <p class="text-xs font-bold text-gray-600 mb-3 text-center" id="studio-tip">
+            Tip: Click stickers on the right to add them. Drag to move, use corners to resize/rotate!
+          </p>
+
+          <!-- Interactive Strip Preview Wrapper -->
+          <div id="strip-stage-wrapper" class="relative shadow-[0_12px_0_rgba(27,29,33,0.25)] rounded-xl overflow-hidden border-4 border-[#1B1D21] bg-white select-none">
+            <!-- Base Rendered Strip Canvas -->
+            <canvas id="strip-base-canvas" class="block max-w-full h-auto"></canvas>
+            <!-- Interactive Sticker Overlay Layer -->
+            <div id="sticker-overlay-layer" class="absolute inset-0 overflow-hidden"></div>
+          </div>
+
+          <!-- Selected Sticker Controls Toolbar -->
+          <div id="sticker-controls-bar" class="hidden mt-4 bg-white border-3 border-[#1B1D21] rounded-2xl px-4 py-2.5 shadow-[0_4px_0_#1B1D21] flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold mr-1" id="lbl-selected-sticker">Sticker:</span>
+            <button onclick="transformSelectedSticker('scale', 1.15)" class="lego-btn bg-[#8AA5D0] px-2.5 py-1 text-xs" title="Zoom In">➕</button>
+            <button onclick="transformSelectedSticker('scale', 0.85)" class="lego-btn bg-[#8AA5D0] px-2.5 py-1 text-xs" title="Zoom Out">➖</button>
+            <button onclick="transformSelectedSticker('rotate', -15)" class="lego-btn bg-[#F0B200] px-2.5 py-1 text-xs" title="Rotate Left">↺</button>
+            <button onclick="transformSelectedSticker('rotate', 15)" class="lego-btn bg-[#F0B200] px-2.5 py-1 text-xs" title="Rotate Right">↻</button>
+            <button onclick="deleteSelectedSticker()" class="lego-btn bg-[#D12E3C] text-white px-2.5 py-1 text-xs" title="Delete">🗑️</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: CUSTOMIZATION & STICKER PACKS PANEL -->
+        <div class="lg:col-span-5 bg-white lego-card p-5 space-y-5">
+          <!-- 1. Brick Frame Color Palette -->
+          <div>
+            <label class="block text-xs font-bold uppercase text-gray-500 mb-2" id="lbl-brick-color">1. Brick Base Color</label>
+            <div class="grid grid-cols-5 gap-2">
+              <button onclick="setBrickTheme('strawberry')" data-theme="strawberry" class="theme-btn lego-btn bg-[#D12E3C] text-white py-2 text-xs">Strawberry</button>
+              <button onclick="setBrickTheme('mango')" data-theme="mango" class="theme-btn lego-btn bg-[#F0B200] text-[#1B1D21] py-2 text-xs">Mango</button>
+              <button onclick="setBrickTheme('pistachio')" data-theme="pistachio" class="theme-btn lego-btn bg-[#55A867] text-white py-2 text-xs">Pistachio</button>
+              <button onclick="setBrickTheme('plombir')" data-theme="plombir" class="theme-btn lego-btn bg-[#8AA5D0] text-[#1B1D21] py-2 text-xs">Plombir</button>
+              <button onclick="setBrickTheme('cream')" data-theme="cream" class="theme-btn lego-btn bg-[#FFFDF7] text-[#1B1D21] py-2 text-xs">White</button>
+            </div>
+          </div>
+
+          <!-- 2. Custom Caption & Date Toggle -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase text-gray-500 mb-1" id="lbl-caption">2. Strip Caption</label>
+              <input type="text" id="strip-caption-input" maxlength="24" value="BRICKSHOT STUDIO" oninput="renderBaseStrip()" class="w-full px-3 py-2 rounded-xl border-2 border-[#1B1D21] font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#F0B200]" />
+            </div>
+            <button onclick="toggleDateStamp()" id="btn-date-toggle" class="lego-btn bg-[#8AA5D0] py-2 px-3 text-xs">
+              📅 <span id="lbl-date">Date: ON</span>
+            </button>
+          </div>
+
+          <!-- 3. Sticker Packs Tabs (From User's 2 Attached Sheets) -->
+          <div class="space-y-3 pt-2 border-t-2 border-dashed border-gray-200">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-gray-500" id="lbl-stickers-header">3. Sticker Packs (Tap to Add)</span>
+              <button onclick="clearAllStickers()" class="text-xs font-bold text-[#D12E3C] hover:underline" id="lbl-clear-stickers">Clear Stickers</button>
+            </div>
+
+            <!-- Two Sticker Pack Tabs -->
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="switchStickerTab('craft')" id="tab-craft" class="lego-btn bg-[#F0B200] text-[#1B1D21] py-2 px-3 text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                <span>⭐</span> <span id="lbl-tab-craft">Craft & Patch</span>
+              </button>
+              <button onclick="switchStickerTab('fishcat')" id="tab-fishcat" class="lego-btn bg-white text-[#1B1D21] py-2 px-3 text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                <span>🐟</span> <span id="lbl-tab-fishcat">Quirky Fish & Cat</span>
+              </button>
+            </div>
+
+            <!-- Sticker Grid Display -->
+            <div id="sticker-palette-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 max-h-[290px] overflow-y-auto p-2 bg-[#FFFDF7] rounded-2xl border-2 border-[#1B1D21]">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- WEBSITE WATERMARK ONLY (NOT EXPORTED ON PHOTO CANVAS) -->
+  <div class="mt-10 pb-6 px-4 flex justify-center">
+    <a href="https://instagram.com/agianotaura" target="_blank" rel="noopener noreferrer"
+       class="lego-btn bg-white text-[#1B1D21] px-4 py-2 text-xs sm:text-sm inline-flex items-center gap-2 hover:bg-[#F0B200] transition">
+      <span class="w-3 h-3 rounded-full bg-[#D12E3C] border border-[#1B1D21]"></span>
+      <span>BRICKSHOT • Created by <strong>@agianotaura</strong></span>
+    </a>
+  </div>
+
+  <!-- HIDDEN OFFSCREEN CANVAS FOR CAPTURING & EXPORTING -->
+  <canvas id="capture-helper-canvas" class="hidden"></canvas>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (ENGLISH & BAHASA INDONESIA)
+    // =========================================================================
+    let currentLang = 'en';
+
+    const I18N = {
+      en: {
+        subtitle: "Every Brick, Every Click.",
+        nav1: "1. Layout",
+        nav2: "2. Snap",
+        nav3: "3. Studio",
+        step1Badge: "STEP 1 OF 3",
+        step1Title: "Choose Your LEGO Strip Layout",
+        step1Desc: "Pick 1 of 6 custom brick frames inspired by classic photobooth & collage strips.",
+        previewColorLabel: "Brick Theme:",
+        shotsSuffix: "Photos",
+        shotSingular: "Photo",
+        selectBtn: "Select Layout →",
+        backLayouts: "Change Layout",
+        timer: "Timer:",
+        mirrorOn: "Mirror: ON",
+        mirrorOff: "Mirror: OFF",
+        upload: "Upload Photo",
+        camErrTitle: "Camera Not Detected or Permission Denied",
+        camErrDesc: "No worries! You can upload photos directly from your device using the green \"Upload Photo\" button above.",
+        retryCam: "Retry Camera",
+        captureHint: "Click the red shutter button when ready!",
+        capturingHint: "Hold still & smile...",
+        filters: "Photo Filters:",
+        shutter: "TAKE PHOTO",
+        shutterNext: "NEXT SHOT",
+        retake: "Retake Last",
+        capturedShots: "Captured Shots",
+        clearAll: "Clear All",
+        decorate: "Decorate Strip",
+        backCamera: "Back to Camera",
+        download: "Download High-Res PNG",
+        studioTip: "Tip: Click stickers on the right to add them. Drag to move, or use toolbar buttons to resize & rotate!",
+        selectedSticker: "Selected:",
+        brickColor: "1. Brick Base Color",
+        caption: "2. Strip Caption",
+        dateOn: "Date: ON",
+        dateOff: "Date: OFF",
+        stickersHeader: "3. Sticker Packs (Tap to Add)",
+        clearStickers: "Clear Stickers",
+        tabCraft: "Craft & Patch",
+        tabFishCat: "Quirky Fish & Cat",
+        toastDownloaded: "High-res LEGO strip downloaded!",
+        toastCleared: "All shots cleared!",
+        toastStickerAdded: "Sticker added to strip!",
+        layouts: {
+          solo: { name: "Brick Solo", desc: "1 Hero Portrait with LEGO stud borders & corner brick badge" },
+          collage: { name: "Minifig Collage", desc: "3 Asymmetric frames (Circle + Mini + Square) with clean LEGO baseplate studs" },
+          showcase: { name: "Stud Showcase", desc: "1 Large Top Photo + LEGO divider + 3 mini square thumbnails (#01-#03)" },
+          classic4: { name: "Classic 4-Brick Strip", desc: "Tall vertical 1x4 photobooth plate with raised studs between shots" },
+          grid2x2: { name: "2x2 Baseplate Grid", desc: "Square 4-shot LEGO baseplate with studded center cross" },
+          panorama: { name: "Brick Panorama", desc: "Wide 3-frame horizontal diorama strip with brick connectors" }
+        },
+        filtersList: {
+          normal: "Normal",
+          warm: "Warm Brick",
+          retro: "Retro Toy",
+          cool: "Cool Plombir",
+          bw: "B&W Classic",
+          pop: "Vibrant Pop"
+        }
+      },
+      id: {
+        subtitle: "Every Brick, Every Click.",
+        nav1: "1. Pilih Strip",
+        nav2: "2. Foto",
+        nav3: "3. Hias",
+        step1Badge: "LANGKAH 1 DARI 3",
+        step1Title: "Pilih Desain Strip LEGO Kamu",
+        step1Desc: "Pilih 1 dari 6 layout frame balok LEGO yang terinspirasi dari kolase photobooth.",
+        previewColorLabel: "Warna Balok:",
+        shotsSuffix: "Foto",
+        shotSingular: "Foto",
+        selectBtn: "Pilih Layout →",
+        backLayouts: "Ganti Layout",
+        timer: "Timer:",
+        mirrorOn: "Cermin: ON",
+        mirrorOff: "Cermin: OFF",
+        upload: "Unggah Foto",
+        camErrTitle: "Kamera Tidak Terdeteksi / Izin Ditolak",
+        camErrDesc: "Tenang! Kamu tetap bisa unggah foto langsung dari galeri lewat tombol hijau \"Unggah Foto\" di atas.",
+        retryCam: "Coba Lagi",
+        captureHint: "Klik tombol merah di bawah untuk mulai foto!",
+        capturingHint: "Tahan gaya & senyum...",
+        filters: "Filter Foto:",
+        shutter: "AMBIL FOTO",
+        shutterNext: "FOTO BERIKUTNYA",
+        retake: "Ulangi Terakhir",
+        capturedShots: "Hasil Jepretan",
+        clearAll: "Hapus Semua",
+        decorate: "Hias Strip",
+        backCamera: "Kembali ke Kamera",
+        download: "Unduh PNG Resolusi Tinggi",
+        studioTip: "Tips: Klik stiker di kanan untuk menempel. Geser stiker di strip, atau atur ukuran & putar di bawah!",
+        selectedSticker: "Stiker:",
+        brickColor: "1. Warna Dasar Balok",
+        caption: "2. Teks Judul Strip",
+        dateOn: "Tanggal: ON",
+        dateOff: "Tanggal: OFF",
+        stickersHeader: "3. Paket Stiker (Klik untuk Tempel)",
+        clearStickers: "Hapus Stiker",
+        tabCraft: "Craft & Patch",
+        tabFishCat: "Ikan & Kucing Unik",
+        toastDownloaded: "Strip LEGO berhasil diunduh!",
+        toastCleared: "Semua foto dihapus!",
+        toastStickerAdded: "Stiker ditempel ke strip!",
+        layouts: {
+          solo: { name: "Brick Solo", desc: "1 Foto Utama dengan bingkai stud LEGO & lencana sudut" },
+          collage: { name: "Minifig Collage", desc: "3 Frame Asimetris (Lingkaran + Mini + Kotak) dengan aksen stud pelat LEGO bersih" },
+          showcase: { name: "Stud Showcase", desc: "1 Foto Besar Atas + pembatas balok LEGO + 3 kotak kecil (#01-#03)" },
+          classic4: { name: "Classic 4-Brick Strip", desc: "Strip vertikal klasik 1x4 ala pelat LEGO dengan stud timbul" },
+          grid2x2: { name: "2x2 Baseplate Grid", desc: "Grid kotak 2x2 baseplate LEGO dengan stud di bagian tengah" },
+          panorama: { name: "Brick Panorama", desc: "Strip horizontal 3 frame lebar dengan konektor balok LEGO" }
+        },
+        filtersList: {
+          normal: "Normal",
+          warm: "Balok Hangat",
+          retro: "Mainan Retro",
+          cool: "Dingin Plombir",
+          bw: "Hitam Putih",
+          pop: "Cerah Pop"
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. COLOR PALETTE & LAYOUT DEFINITIONS
+    // =========================================================================
+    const BRICK_THEMES = {
+      strawberry: { bg: '#D12E3C', accent: '#F0B200', secondary: '#55A867', text: '#FFFFFF', studHighlight: 'rgba(255,255,255,0.25)', studShadow: 'rgba(0,0,0,0.28)' },
+      mango:      { bg: '#F0B200', accent: '#D12E3C', secondary: '#8AA5D0', text: '#1B1D21', studHighlight: 'rgba(255,255,255,0.45)', studShadow: 'rgba(0,0,0,0.22)' },
+      pistachio:  { bg: '#55A867', accent: '#F0B200', secondary: '#D12E3C', text: '#FFFFFF', studHighlight: 'rgba(255,255,255,0.3)',  studShadow: 'rgba(0,0,0,0.25)' },
+      plombir:    { bg: '#8AA5D0', accent: '#F0B200', secondary: '#D12E3C', text: '#1B1D21', studHighlight: 'rgba(255,255,255,0.45)', studShadow: 'rgba(0,0,0,0.22)' },
+      cream:      { bg: '#FFFDF7', accent: '#D12E3C', secondary: '#8AA5D0', text: '#1B1D21', studHighlight: 'rgba(255,255,255,0.9)',  studShadow: 'rgba(138,165,208,0.45)' }
+    };
+
+    const LAYOUT_CONFIGS = [
+      { id: 'solo',     shots: 1, width: 600, height: 840, badgeColor: '#D12E3C' },
+      { id: 'collage',  shots: 3, width: 600, height: 840, badgeColor: '#F0B200' },
+      { id: 'showcase', shots: 4, width: 600, height: 840, badgeColor: '#55A867' },
+      { id: 'classic4', shots: 4, width: 420, height: 1120, badgeColor: '#8AA5D0' },
+      { id: 'grid2x2',  shots: 4, width: 760, height: 840, badgeColor: '#D12E3C' },
+      { id: 'panorama', shots: 3, width: 1020, height: 460, badgeColor: '#F0B200' }
+    ];
+
+    const FILTERS = [
+      { id: 'normal', css: 'none' },
+      { id: 'warm',   css: 'sepia(0.28) saturate(1.35) contrast(1.06) brightness(1.04)' },
+      { id: 'retro',  css: 'contrast(1.15) saturate(0.82) sepia(0.22) hue-rotate(-8deg)' },
+      { id: 'cool',   css: 'saturate(1.1) brightness(1.05) hue-rotate(12deg) contrast(1.05)' },
+      { id: 'bw',     css: 'grayscale(1) contrast(1.22) brightness(1.03)' },
+      { id: 'pop',    css: 'saturate(1.55) contrast(1.16) brightness(1.02)' }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      step: 1,
+      selectedLayout: LAYOUT_CONFIGS[0],
+      brickTheme: 'strawberry',
+      timerSeconds: 3,
+      isMirrored: true,
+      activeFilter: 'normal',
+      capturedPhotos: [], // Array of dataURLs
+      isCapturing: false,
+      soundEnabled: true,
+      showDate: true,
+      activeStickerTab: 'craft',
+      placedStickers: [], // { id, stickerId, x, y, scale, rotation }
+      selectedStickerUid: null
+    };
+
+    // =========================================================================
+    // 4. WEB AUDIO SOUND EFFECTS (LEGO CLICK + CAMERA SHUTTER)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playBrickClick() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(190, ctx.currentTime + 0.055);
+        gain.gain.setValueAtTime(0.22, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.065);
+      } catch (e) {}
+    }
+
+    function playBeep(high = false) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(high ? 880 : 587.33, ctx.currentTime);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.13);
+      } catch (e) {}
+    }
+
+    function playShutterSound() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const bufferSize = ctx.sampleRate * 0.14;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.03));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.4, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.14);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (state.soundEnabled) playBrickClick();
+    }
+
+    // =========================================================================
+    // 5. CUSTOM VECTOR STICKER ASSETS (INSPIRED BY USER'S 2 ATTACHED SHEETS)
+    // =========================================================================
+    const STICKER_PACKS = {
+      craft: [
+        {
+          id: 'googly-eyes',
+          name: 'Googly Eyes',
+          svg: `<svg viewBox="0 0 120 65" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="33" cy="33" r="27" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
+            <circle cx="37" cy="38" r="14" fill="#18181B"/>
+            <circle cx="32" cy="33" r="3.5" fill="#FFF"/>
+            <circle cx="87" cy="33" r="27" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3"/>
+            <circle cx="83" cy="38" r="14" fill="#18181B"/>
+            <circle cx="78" cy="33" r="3.5" fill="#FFF"/>
+          </svg>`
+        },
+        {
+          id: 'paperclip',
+          name: 'Silver Paperclip',
+          svg: `<svg viewBox="0 0 60 120" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 40 V92 A12 12 0 0 0 46 92 V24 A16 16 0 0 0 14 24 V88" fill="none" stroke="#94A3B8" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M20 40 V92 A12 12 0 0 0 44 92 V24 A16 16 0 0 0 12 24 V88" fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'gingham-star',
+          name: 'Gingham Patch Star',
+          svg: `<svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="gingham" width="10" height="10" patternUnits="userSpaceOnUse">
+                <rect width="10" height="10" fill="#F0B200"/>
+                <rect width="5" height="5" fill="#FFF3B0"/>
+                <rect x="5" y="5" width="5" height="5" fill="#FFF3B0"/>
+              </pattern>
+            </defs>
+            <polygon points="55,6 69,38 104,41 77,64 85,99 55,80 25,99 33,64 6,41 41,38" fill="url(#gingham)" stroke="#5B7DB1" stroke-width="8" stroke-linejoin="round"/>
+            <polygon points="55,6 69,38 104,41 77,64 85,99 55,80 25,99 33,64 6,41 41,38" fill="none" stroke="#DCE7F7" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round"/>
+          </svg>`
+        },
+        {
+          id: 'swirl-button',
+          name: 'Swirl Button',
+          svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="42" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="4"/>
+            <circle cx="50" cy="50" r="32" fill="#E2E8F0"/>
+            <path d="M50 50 C50 43, 59 43, 59 50 C59 60, 42 60, 42 49 C42 35, 67 35, 67 51 C67 69, 34 69, 34 48" fill="none" stroke="#8AA5D0" stroke-width="5" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'smiley-patch',
+          name: 'Smiley Patch',
+          svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="44" fill="#F0B200" stroke="#1B1D21" stroke-width="4"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#1B1D21" stroke-width="2" stroke-dasharray="4 3"/>
+            <ellipse cx="37" cy="38" rx="4" ry="7" fill="#1B1D21"/>
+            <ellipse cx="63" cy="38" rx="4" ry="7" fill="#1B1D21"/>
+            <path d="M29 56 Q50 78 71 56" fill="none" stroke="#1B1D21" stroke-width="5" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'blue-pushpin',
+          name: 'Blue Pushpin',
+          svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="34,64 14,88 38,68" fill="#94A3B8"/>
+            <ellipse cx="44" cy="56" rx="22" ry="16" transform="rotate(-42 44 56)" fill="#1D4ED8"/>
+            <rect x="44" y="25" width="24" height="32" rx="4" transform="rotate(48 56 41)" fill="#3B82F6" stroke="#1E3A8A" stroke-width="2"/>
+            <ellipse cx="68" cy="32" rx="18" ry="12" transform="rotate(48 68 32)" fill="#60A5FA" stroke="#1E3A8A" stroke-width="2"/>
+          </svg>`
+        },
+        {
+          id: 'washi-tape',
+          name: 'Striped Washi Tape',
+          svg: `<svg viewBox="0 0 140 60" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="stripes" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+                <rect width="6" height="12" fill="#8AA5D0"/>
+                <rect x="6" width="6" height="12" fill="#F8FAFC"/>
+              </pattern>
+            </defs>
+            <polygon points="8,10 132,6 126,52 4,54" fill="url(#stripes)" stroke="#CBD5E1" stroke-width="1.5" opacity="0.92"/>
+          </svg>`
+        },
+        {
+          id: 'denim-flower',
+          name: 'Denim Flower',
+          svg: `<svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+            <g fill="#5B7DB1" stroke="#3B5580" stroke-width="2.5">
+              <circle cx="55" cy="26" r="17"/>
+              <circle cx="81" cy="43" r="17"/>
+              <circle cx="72" cy="74" r="17"/>
+              <circle cx="38" cy="74" r="17"/>
+              <circle cx="29" cy="43" r="17"/>
+            </g>
+            <circle cx="55" cy="52" r="22" fill="#5B7DB1"/>
+            <circle cx="55" cy="52" r="12" fill="none" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="3 3"/>
+          </svg>`
+        },
+        {
+          id: 'heart-button',
+          name: 'Plombir Heart Button',
+          svg: `<svg viewBox="0 0 100 95" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 84 C50 84 10 58 10 31 A20 20 0 0 1 50 24 A20 20 0 0 1 90 31 C90 58 50 84 50 84 Z" fill="#8AA5D0" stroke="#5A77A6" stroke-width="3"/>
+            <circle cx="44" cy="39" r="3" fill="#FFF"/>
+            <circle cx="56" cy="39" r="3" fill="#FFF"/>
+            <circle cx="44" cy="50" r="3" fill="#FFF"/>
+            <circle cx="56" cy="50" r="3" fill="#FFF"/>
+          </svg>`
+        },
+        {
+          id: 'navy-button',
+          name: 'Navy Stitched Button',
+          svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="43" fill="#2B4C7E" stroke="#1B3254" stroke-width="4"/>
+            <circle cx="50" cy="50" r="31" fill="#355C96" stroke="#1B3254" stroke-width="2"/>
+            <circle cx="41" cy="41" r="4" fill="#1B1D21"/>
+            <circle cx="59" cy="41" r="4" fill="#1B1D21"/>
+            <circle cx="41" cy="59" r="4" fill="#1B1D21"/>
+            <circle cx="59" cy="59" r="4" fill="#1B1D21"/>
+            <line x1="41" y1="41" x2="59" y2="59" stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="59" y1="41" x2="41" y2="59" stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'origami-yellow',
+          name: 'Yellow Lucky Star',
+          svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,8 63,36 94,39 70,60 77,91 50,74 23,91 30,60 6,39 37,36" fill="#F0B200" stroke="#D99B00" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="50,8 63,36 50,52 37,36" fill="#FFD147" opacity="0.7"/>
+          </svg>`
+        },
+        {
+          id: 'origami-blue',
+          name: 'Blue Lucky Star',
+          svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,8 63,36 94,39 70,60 77,91 50,74 23,91 30,60 6,39 37,36" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="50,8 63,36 50,52 37,36" fill="#93C5FD" opacity="0.65"/>
+          </svg>`
+        },
+        {
+          id: 'origami-green',
+          name: 'Pistachio Lucky Star',
+          svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,8 63,36 94,39 70,60 77,91 50,74 23,91 30,60 6,39 37,36" fill="#55A867" stroke="#3B824B" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="50,8 63,36 50,52 37,36" fill="#9AE6B4" opacity="0.65"/>
+          </svg>`
+        },
+        {
+          id: 'origami-red',
+          name: 'Strawberry Lucky Star',
+          svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="50,8 63,36 94,39 70,60 77,91 50,74 23,91 30,60 6,39 37,36" fill="#D12E3C" stroke="#9B1C28" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="50,8 63,36 50,52 37,36" fill="#FCA5A5" opacity="0.5"/>
+          </svg>`
+        },
+        {
+          id: 'retro-rocket',
+          name: 'Patch Space Rocket',
+          svg: `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+            <g transform="rotate(32 55 60)">
+              <polygon points="44,82 55,112 66,82" fill="#D12E3C"/>
+              <polygon points="48,82 55,102 62,82" fill="#F0B200"/>
+              <path d="M38 62 L22 80 L38 76 Z" fill="#D12E3C" stroke="#1B1D21" stroke-width="2"/>
+              <path d="M72 62 L88 80 L72 76 Z" fill="#D12E3C" stroke="#1B1D21" stroke-width="2"/>
+              <path d="M55 10 C38 30 36 58 40 80 L70 80 C74 58 72 30 55 10 Z" fill="#F8FAFC" stroke="#1B1D21" stroke-width="3"/>
+              <path d="M55 10 C46 21 42 30 41 36 L69 36 C68 30 64 21 55 10 Z" fill="#D12E3C"/>
+              <circle cx="55" cy="50" r="10" fill="#8AA5D0" stroke="#1B1D21" stroke-width="3"/>
+              <rect x="52" y="62" width="6" height="24" rx="3" fill="#D12E3C"/>
+            </g>
+          </svg>`
+        },
+        {
+          id: 'sparkle-stars',
+          name: 'Mango Sparkles',
+          svg: `<svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+            <path d="M42 15 Q45 52 74 55 Q45 58 42 95 Q39 58 10 55 Q39 52 42 15 Z" fill="#F0B200" stroke="#B45309" stroke-width="2.5"/>
+            <path d="M82 10 Q84 30 102 32 Q84 34 82 54 Q80 34 62 32 Q80 30 82 10 Z" fill="#F0B200" stroke="#B45309" stroke-width="2.5"/>
+          </svg>`
+        },
+        {
+          id: 'peppermint-candy',
+          name: 'Peppermint Swirl',
+          svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="43" fill="#FFF" stroke="#CBD5E1" stroke-width="3"/>
+            <path d="M50 50 L50 7 A43 43 0 0 1 80 20 Z" fill="#D12E3C"/>
+            <path d="M50 50 L93 50 A43 43 0 0 1 80 80 Z" fill="#D12E3C"/>
+            <path d="M50 50 L50 93 A43 43 0 0 1 20 80 Z" fill="#D12E3C"/>
+            <path d="M50 50 L7 50 A43 43 0 0 1 20 20 Z" fill="#D12E3C"/>
+            <circle cx="50" cy="50" r="9" fill="#FFF"/>
+          </svg>`
+        },
+        {
+          id: 'comic-burst',
+          name: 'Comic Jagged Burst',
+          svg: `<svg viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="55,4 66,35 96,16 78,46 106,58 75,68 92,98 62,78 52,106 42,76 12,92 32,64 4,52 35,42 18,14 46,34" fill="#F0B200" stroke="#1B1D21" stroke-width="2.5"/>
+            <polygon points="55,16 63,40 86,25 72,48 94,57 70,65 82,88 59,72 52,94 44,71 22,82 37,61 15,52 39,44 26,22 48,38" fill="#5B46F6"/>
+          </svg>`
+        }
+      ],
+      fishcat: [
+        {
+          id: 'fish-pop-card',
+          name: 'Pop-Art Fish Card',
+          svg: `<svg viewBox="0 0 140 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="132" height="92" rx="8" fill="#FFFDF7" stroke="#1B1D21" stroke-width="3"/>
+            <text x="70" y="18" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="11" fill="#1B1D21">COOL FISH CLUB</text>
+            <rect x="14" y="24" width="112" height="52" fill="#0EA5E9" stroke="#1B1D21" stroke-width="3"/>
+            <path d="M14 26 H58 L72 44 L58 74 H14 Z" fill="#F472B6" stroke="#1B1D21" stroke-width="3"/>
+            <circle cx="36" cy="50" r="13" fill="#FFF" stroke="#1B1D21" stroke-width="3"/>
+            <circle cx="36" cy="50" r="6" fill="#1B1D21"/>
+            <rect x="70" y="45" width="34" height="10" fill="#FFF" stroke="#1B1D21" stroke-width="2.5"/>
+            <rect x="64" y="45" width="8" height="10" fill="#F0B200" stroke="#1B1D21" stroke-width="2.5"/>
+            <text x="70" y="90" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="11" fill="#1B1D21">BRICK EDITION</text>
+          </svg>`
+        },
+        {
+          id: 'green-fih',
+          name: 'Green "fih." Fish',
+          svg: `<svg viewBox="0 0 90 135" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="45,102 26,128 64,128" fill="#4D7C0F" stroke="#1B1D21" stroke-width="3"/>
+            <ellipse cx="45" cy="58" rx="22" ry="48" fill="#65A30D" stroke="#1B1D21" stroke-width="3"/>
+            <ellipse cx="45" cy="58" rx="14" ry="38" fill="#84CC16"/>
+            <circle cx="45" cy="24" r="8" fill="#FFF" stroke="#1B1D21" stroke-width="2.5"/>
+            <circle cx="45" cy="24" r="4.5" fill="#1B1D21"/>
+            <text x="76" y="75" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="14" fill="#1B1D21" transform="rotate(90 76 75)">fih.</text>
+          </svg>`
+        },
+        {
+          id: 'sax-shrimp',
+          name: 'Saxophone Shrimp',
+          svg: `<svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 25 L48 38 L56 18 L66 22 L54 48 L18 34 Z" fill="#F0B200" stroke="#1B1D21" stroke-width="3"/>
+            <path d="M68 42 C92 42 98 78 72 96 L52 104 L62 88 C78 76 74 56 60 54 Z" fill="#FB923C" stroke="#1B1D21" stroke-width="3"/>
+            <circle cx="66" cy="48" r="3" fill="#1B1D21"/>
+            <path d="M60 44 Q45 34 36 38" fill="none" stroke="#1B1D21" stroke-width="2"/>
+          </svg>`
+        },
+        {
+          id: 'walking-orange-fish',
+          name: 'Leggy Orange Fish',
+          svg: `<svg viewBox="0 0 115 110" xmlns="http://www.w3.org/2000/svg">
+            <polyline points="46,68 46,96 38,96" fill="none" stroke="#1B1D21" stroke-width="3.5" stroke-linecap="round"/>
+            <polyline points="68,68 68,96 76,96" fill="none" stroke="#1B1D21" stroke-width="3.5" stroke-linecap="round"/>
+            <polyline points="32,54 16,66 10,62" fill="none" stroke="#1B1D21" stroke-width="3" stroke-linecap="round"/>
+            <polyline points="86,54 102,64 106,58" fill="none" stroke="#1B1D21" stroke-width="3" stroke-linecap="round"/>
+            <path d="M26 32 L12 20 L12 64 L26 52 Q56 22 92 48 Q64 76 26 52 Z" fill="#F97316" stroke="#1B1D21" stroke-width="3" stroke-linejoin="round"/>
+            <ellipse cx="64" cy="45" rx="5" ry="8" fill="#FFF" stroke="#1B1D21" stroke-width="2.5"/>
+            <circle cx="65" cy="45" r="2.5" fill="#1B1D21"/>
+          </svg>`
+        },
+        {
+          id: 'sardine-tin-bw',
+          name: 'Vintage Sardine Tin',
+          svg: `<svg viewBox="0 0 95 130" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="10" width="70" height="110" rx="16" fill="#FFF" stroke="#1B1D21" stroke-width="4"/>
+            <ellipse cx="29" cy="46" rx="8" ry="30" fill="#1B1D21"/>
+            <ellipse cx="47" cy="46" rx="8" ry="30" fill="#1B1D21"/>
+            <ellipse cx="65" cy="46" rx="8" ry="30" fill="#1B1D21"/>
+            <circle cx="29" cy="24" r="3" fill="#FFF"/>
+            <circle cx="47" cy="24" r="3" fill="#FFF"/>
+            <text x="65" y="27" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">x</text>
+            <rect x="10" y="72" width="74" height="14" fill="#FFF" stroke="#1B1D21" stroke-width="3.5"/>
+          </svg>`
+        },
+        {
+          id: 'sword-fish',
+          name: 'Sword-Wielding Fish',
+          svg: `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="26,48 12,16 34,42" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2.5"/>
+            <line x1="16" y1="48" x2="34" y2="40" stroke="#1B1D21" stroke-width="4"/>
+            <path d="M32 42 Q62 18 92 40 L108 28 L104 54 L92 46 Q62 66 32 42 Z" fill="#EA580C" stroke="#1B1D21" stroke-width="3"/>
+            <circle cx="46" cy="39" r="3.5" fill="#1B1D21"/>
+          </svg>`
+        },
+        {
+          id: 'standing-yellow-fish',
+          name: 'Standing Yellow Fish',
+          svg: `<svg viewBox="0 0 85 130" xmlns="http://www.w3.org/2000/svg">
+            <path d="M34 95 V120 H24" fill="none" stroke="#991B1B" stroke-width="4" stroke-linecap="round"/>
+            <path d="M52 95 V120 H62" fill="none" stroke="#991B1B" stroke-width="4" stroke-linecap="round"/>
+            <path d="M43 12 L28 32 Q22 65 30 96 H56 Q64 65 58 32 Z" fill="#F0B200" stroke="#991B1B" stroke-width="3.5"/>
+            <circle cx="40" cy="34" r="6" fill="#991B1B"/>
+          </svg>`
+        },
+        {
+          id: 'tackle-box',
+          name: 'Flower Tackle Box',
+          svg: `<svg viewBox="0 0 130 90" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="16" width="96" height="60" rx="6" fill="#8AA5D0" stroke="#1B1D21" stroke-width="3"/>
+            <rect x="54" y="20" width="46" height="52" fill="#55A867" stroke="#1B1D21" stroke-width="2"/>
+            <ellipse cx="77" cy="46" rx="14" ry="7" fill="#F97316" stroke="#1B1D21" stroke-width="2"/>
+            <circle cx="108" cy="64" r="12" fill="#FFF" stroke="#1B1D21" stroke-width="2"/>
+            <circle cx="108" cy="64" r="4" fill="#F0B200"/>
+          </svg>`
+        },
+        {
+          id: 'fishboro-pack',
+          name: 'Fishboro Red Pack',
+          svg: `<svg viewBox="0 0 130 95" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="16" width="108" height="68" fill="#D12E3C" stroke="#1B1D21" stroke-width="3"/>
+            <polygon points="8,16 56,16 38,50 56,84 8,84" fill="#FFF" stroke="#1B1D21" stroke-width="2.5"/>
+            <text x="24" y="52" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="11" fill="#1B1D21" transform="rotate(90 24 52)">Fishboro</text>
+            <ellipse cx="78" cy="30" rx="16" ry="6" fill="#F97316" stroke="#1B1D21" stroke-width="2"/>
+            <ellipse cx="84" cy="44" rx="16" ry="6" fill="#FB923C" stroke="#1B1D21" stroke-width="2"/>
+            <ellipse cx="78" cy="58" rx="16" ry="6" fill="#F97316" stroke="#1B1D21" stroke-width="2"/>
+            <ellipse cx="84" cy="72" rx="16" ry="6" fill="#FB923C" stroke="#1B1D21" stroke-width="2"/>
+          </svg>`
+        },
+        {
+          id: 'tabby-cat-fish',
+          name: 'Tabby Cat & Fish',
+          svg: `<svg viewBox="0 0 115 130" xmlns="http://www.w3.org/2000/svg">
+            <path d="M88 95 C106 85 108 35 94 28 C84 24 84 55 82 78" fill="#B45309" stroke="#1B1D21" stroke-width="3"/>
+            <rect x="34" y="64" width="46" height="48" rx="16" fill="#D97706" stroke="#1B1D21" stroke-width="3"/>
+            <polygon points="30,36 26,14 44,26" fill="#D97706" stroke="#1B1D21" stroke-width="3"/>
+            <polygon points="74,36 78,14 60,26" fill="#D97706" stroke="#1B1D21" stroke-width="3"/>
+            <ellipse cx="52" cy="44" rx="26" ry="21" fill="#D97706" stroke="#1B1D21" stroke-width="3"/>
+            <ellipse cx="42" cy="42" rx="4" ry="5" fill="#55A867"/>
+            <ellipse cx="62" cy="42" rx="4" ry="5" fill="#55A867"/>
+            <circle cx="42" cy="42" r="2" fill="#1B1D21"/>
+            <circle cx="62" cy="42" r="2" fill="#1B1D21"/>
+            <path d="M22 50 Q55 56 88 74 L96 66 L94 82 L84 76 Q52 62 22 50 Z" fill="#3B82F6" stroke="#1B1D21" stroke-width="2.5"/>
+          </svg>`
+        },
+        {
+          id: 'yellow-cat-tin',
+          name: 'Yellow Cat in Tin',
+          svg: `<svg viewBox="0 0 135 95" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="82,22 124,14 118,68 78,74" fill="#CBD5E1" stroke="#1B1D21" stroke-width="3"/>
+            <rect x="12" y="34" width="76" height="44" rx="12" fill="#3B82F6" stroke="#1B1D21" stroke-width="3"/>
+            <ellipse cx="48" cy="52" rx="28" ry="18" fill="#F0B200" stroke="#1B1D21" stroke-width="2.5"/>
+            <polygon points="28,36 26,22 38,32" fill="#F0B200" stroke="#1B1D21" stroke-width="2.5"/>
+            <polygon points="52,36 54,22 42,32" fill="#F0B200" stroke="#1B1D21" stroke-width="2.5"/>
+            <circle cx="35" cy="42" r="2.5" fill="#1B1D21"/>
+            <circle cx="46" cy="42" r="2.5" fill="#1B1D21"/>
+          </svg>`
+        },
+        {
+          id: 'narutomaki-fish',
+          name: 'Sliced Narutomaki Fish',
+          svg: `<svg viewBox="0 0 140 95" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="84" cy="22" r="13" fill="#FFF" stroke="#1B1D21" stroke-width="2.5"/>
+            <path d="M84 22 C84 19 88 19 88 22 C88 27 79 27 79 22 C79 15 91 15 91 22" fill="none" stroke="#F472B6" stroke-width="2.5"/>
+            <path d="M12 54 Q40 42 66 48 L64 78 Q36 82 12 54 Z" fill="#94A3B8" stroke="#1B1D21" stroke-width="2.5"/>
+            <circle cx="24" cy="56" r="2.5" fill="#1B1D21"/>
+            <path d="M72 48 Q98 44 128 24 L120 56 L130 78 Q96 74 70 78 Z" fill="#94A3B8" stroke="#1B1D21" stroke-width="2.5"/>
+            <ellipse cx="71" cy="63" rx="7" ry="15" fill="#FCE7F3" stroke="#F472B6" stroke-width="2"/>
+          </svg>`
+        },
+        {
+          id: 'peeking-shrimp',
+          name: 'Goofy Orange Shrimp',
+          svg: `<svg viewBox="0 0 110 85" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 62 Q48 64 72 34 L86 44 Q58 76 18 62 Z" fill="#FB923C" stroke="#1B1D21" stroke-width="3"/>
+            <circle cx="74" cy="34" r="6" fill="#FFF" stroke="#1B1D21" stroke-width="2.5"/>
+            <circle cx="75" cy="34" r="2.5" fill="#1B1D21"/>
+            <path d="M80 28 Q94 14 104 22" fill="none" stroke="#1B1D21" stroke-width="2.5"/>
+          </svg>`
+        }
+      ]
+    };
+
+    // Pre-cache SVG strings as Image objects for high-res Canvas export
+    const stickerImageCache = {};
+    function preloadStickers() {
+      Object.values(STICKER_PACKS).flat().forEach(st => {
+        const img = new Image();
+        const svgBlob = new Blob([st.svg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          stickerImageCache[st.id] = img;
+        };
+        img.src = url;
+      });
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION & BILINGUAL UI UPDATER
+    // =========================================================================
+    window.onload = () => {
+      preloadStickers();
+      renderLayoutSelectionCards();
+      renderFilterButtons();
+      renderStickerPalette();
+      updateUIText();
+    };
+
+    function setLanguage(lang) {
+      playBrickClick();
+      currentLang = lang;
+      document.getElementById('lang-en').className = lang === 'en'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-[#F0B200] text-[#1B1D21]'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-white hover:text-[#F0B200]';
+      document.getElementById('lang-id').className = lang === 'id'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-[#F0B200] text-[#1B1D21]'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-white hover:text-[#F0B200]';
+
+      updateUIText();
+      renderLayoutSelectionCards();
+      renderFilterButtons();
+      updateCaptureUI();
+    }
+
+    function updateUIText() {
+      const t = I18N[currentLang];
+      document.getElementById('subtitle-text').textContent = t.subtitle;
+      document.getElementById('nav-step-1').textContent = t.nav1;
+      document.getElementById('nav-step-2').textContent = t.nav2;
+      document.getElementById('nav-step-3').textContent = t.nav3;
+
+      document.getElementById('step1-badge').textContent = t.step1Badge;
+      document.getElementById('step1-title').textContent = t.step1Title;
+      document.getElementById('step1-desc').textContent = t.step1Desc;
+      document.getElementById('preview-color-label').textContent = t.previewColorLabel;
+
+      document.getElementById('btn-back-layouts').textContent = t.backLayouts;
+      document.getElementById('lbl-timer').textContent = t.timer;
+      document.getElementById('lbl-mirror').textContent = state.isMirrored ? t.mirrorOn : t.mirrorOff;
+      document.getElementById('lbl-upload').textContent = t.upload;
+      document.getElementById('cam-err-title').textContent = t.camErrTitle;
+      document.getElementById('cam-err-desc').textContent = t.camErrDesc;
+      document.getElementById('btn-retry-cam').textContent = t.retryCam;
+      document.getElementById('capture-hint').textContent = t.captureHint;
+      document.getElementById('lbl-filters').textContent = t.filters;
+      document.getElementById('lbl-retake').textContent = t.retake;
+      document.getElementById('lbl-captured-shots').textContent = t.capturedShots;
+      document.getElementById('lbl-clear-all').textContent = t.clearAll;
+      document.getElementById('lbl-decorate').textContent = t.decorate;
+
+      document.getElementById('btn-back-camera').textContent = t.backCamera;
+      document.getElementById('lbl-download').textContent = t.download;
+      document.getElementById('studio-tip').textContent = t.studioTip;
+      document.getElementById('lbl-selected-sticker').textContent = t.selectedSticker;
+      document.getElementById('lbl-brick-color').textContent = t.brickColor;
+      document.getElementById('lbl-caption').textContent = t.caption;
+      document.getElementById('lbl-date').textContent = state.showDate ? t.dateOn : t.dateOff;
+      document.getElementById('lbl-stickers-header').textContent = t.stickersHeader;
+      document.getElementById('lbl-clear-stickers').textContent = t.clearStickers;
+      document.getElementById('lbl-tab-craft').textContent = t.tabCraft;
+      document.getElementById('lbl-tab-fishcat').textContent = t.tabFishCat;
+    }
+
+    function showToast(msg, icon = '🧱') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2500);
+    }
+
+    // =========================================================================
+    // 7. STEP NAVIGATION & STEP 1 LAYOUT CARDS
+    // =========================================================================
+    function goToStep(stepNum) {
+      if (stepNum === 3 && state.capturedPhotos.length < state.selectedLayout.shots) {
+        return;
+      }
+      playBrickClick();
+      state.step = stepNum;
+
+      document.getElementById('step-1').classList.toggle('hidden', stepNum !== 1);
+      document.getElementById('step-2').classList.toggle('hidden', stepNum !== 2);
+      document.getElementById('step-3').classList.toggle('hidden', stepNum !== 3);
+
+      // Update header nav pills
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`nav-step-${n}`);
+        if (n === stepNum) {
+          el.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-[#8AA5D0] text-[#1B1D21] border border-[#1B1D21]';
+        } else {
+          el.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-[#1B1D21]/60';
+        }
+      });
+
+      if (stepNum === 2) {
+        initCamera();
+        updateCaptureUI();
+      } else if (stepNum === 3) {
+        stopCamera();
+        renderBaseStrip();
+      } else {
+        stopCamera();
+      }
+    }
+
+    function selectLayout(layoutId) {
+      playBrickClick();
+      const found = LAYOUT_CONFIGS.find(l => l.id === layoutId);
+      if (!found) return;
+      state.selectedLayout = found;
+      // Trim excess photos if switching to smaller layout
+      if (state.capturedPhotos.length > found.shots) {
+        state.capturedPhotos = state.capturedPhotos.slice(0, found.shots);
+      }
+      goToStep(2);
+    }
+
+    function setBrickTheme(themeKey) {
+      playBrickClick();
+      state.brickTheme = themeKey;
+      renderLayoutSelectionCards();
+      if (state.step === 3) {
+        renderBaseStrip();
+      }
+    }
+
+    // Generate mini SVG preview of each of the 6 LEGO layouts
+    function getLayoutDiagramSVG(layoutId) {
+      const th = BRICK_THEMES[state.brickTheme];
+      const bg = th.bg;
+      const ac = th.accent;
+      const sc = th.secondary;
+
+      const studDots = `
+        <circle cx="24" cy="14" r="4" fill="${th.studHighlight}" stroke="${th.studShadow}" stroke-width="1"/>
+        <circle cx="48" cy="14" r="4" fill="${th.studHighlight}" stroke="${th.studShadow}" stroke-width="1"/>
+        <circle cx="72" cy="14" r="4" fill="${th.studHighlight}" stroke="${th.studShadow}" stroke-width="1"/>
+        <circle cx="96" cy="14" r="4" fill="${th.studHighlight}" stroke="${th.studShadow}" stroke-width="1"/>
+        <circle cx="120" cy="14" r="4" fill="${th.studHighlight}" stroke="${th.studShadow}" stroke-width="1"/>
+      `;
+
+      if (layoutId === 'solo') {
+        return `<svg viewBox="0 0 144 190" class="w-36 h-44 mx-auto drop-shadow-md">
+          <rect x="4" y="4" width="136" height="182" rx="10" fill="${bg}" stroke="#1B1D21" stroke-width="3"/>
+          ${studDots}
+          <polygon points="10,12 45,12 22,42" fill="${sc}" stroke="#1B1D21" stroke-width="2"/>
+          <rect x="26" y="42" width="92" height="114" rx="6" fill="#E2E8F0" stroke="#1B1D21" stroke-width="3"/>
+          <rect x="82" y="142" width="44" height="18" rx="6" fill="${ac}" stroke="#1B1D21" stroke-width="2"/>
+        </svg>`;
+      }
+      if (layoutId === 'collage') {
+        return `<svg viewBox="0 0 144 190" class="w-36 h-44 mx-auto drop-shadow-md">
+          <rect x="4" y="4" width="136" height="182" rx="10" fill="${bg}" stroke="#1B1D21" stroke-width="3"/>
+          <rect x="92" y="6" width="46" height="178" rx="6" fill="#FFFDF7"/>
+          <circle cx="76" cy="52" r="32" fill="#E2E8F0" stroke="${ac}" stroke-width="6"/>
+          <circle cx="76" cy="52" r="32" fill="none" stroke="#1B1D21" stroke-width="2"/>
+          <rect x="14" y="68" width="26" height="26" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2.5"/>
+          <rect x="38" y="96" width="56" height="68" rx="6" fill="#E2E8F0" stroke="#1B1D21" stroke-width="3"/>
+        </svg>`;
+      }
+      if (layoutId === 'showcase') {
+        return `<svg viewBox="0 0 144 190" class="w-36 h-44 mx-auto drop-shadow-md">
+          <rect x="4" y="4" width="136" height="182" rx="10" fill="${bg}" stroke="#1B1D21" stroke-width="3"/>
+          <rect x="12" y="12" width="120" height="86" rx="6" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2.5"/>
+          <rect x="46" y="92" width="52" height="12" rx="3" fill="${sc}" stroke="#1B1D21" stroke-width="2"/>
+          <rect x="14" y="116" width="34" height="44" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+          <rect x="55" y="116" width="34" height="44" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+          <rect x="96" y="116" width="34" height="44" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+        </svg>`;
+      }
+      if (layoutId === 'classic4') {
+        return `<svg viewBox="0 0 144 190" class="w-36 h-44 mx-auto drop-shadow-md">
+          <rect x="36" y="4" width="72" height="182" rx="8" fill="${bg}" stroke="#1B1D21" stroke-width="3"/>
+          <rect x="44" y="14" width="56" height="34" rx="3" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+          <rect x="44" y="54" width="56" height="34" rx="3" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+          <rect x="44" y="94" width="56" height="34" rx="3" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+          <rect x="44" y="134" width="56" height="34" rx="3" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+        </svg>`;
+      }
+      if (layoutId === 'grid2x2') {
+        return `<svg viewBox="0 0 144 190" class="w-36 h-44 mx-auto drop-shadow-md">
+          <rect x="8" y="14" width="128" height="162" rx="10" fill="${bg}" stroke="#1B1D21" stroke-width="3"/>
+          <rect x="18" y="26" width="48" height="58" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2.5"/>
+          <rect x="78" y="26" width="48" height="58" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2.5"/>
+          <rect x="18" y="94" width="48" height="58" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2.5"/>
+          <rect x="78" y="94" width="48" height="58" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2.5"/>
+        </svg>`;
+      }
+      // panorama
+      return `<svg viewBox="0 0 144 190" class="w-36 h-44 mx-auto drop-shadow-md">
+        <rect x="4" y="48" width="136" height="94" rx="10" fill="${bg}" stroke="#1B1D21" stroke-width="3"/>
+        <rect x="12" y="64" width="36" height="54" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+        <rect x="54" y="64" width="36" height="54" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+        <rect x="96" y="64" width="36" height="54" rx="4" fill="#E2E8F0" stroke="#1B1D21" stroke-width="2"/>
+      </svg>`;
+    }
+
+    function renderLayoutSelectionCards() {
+      const grid = document.getElementById('layouts-grid');
+      const t = I18N[currentLang];
+      grid.innerHTML = '';
+
+      LAYOUT_CONFIGS.forEach(cfg => {
+        const info = t.layouts[cfg.id];
+        const shotLabel = cfg.shots === 1 ? `1 ${t.shotSingular}` : `${cfg.shots} ${t.shotsSuffix}`;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white lego-card p-5 flex flex-col justify-between hover:-translate-y-1 transition cursor-pointer';
+        card.onclick = () => selectLayout(cfg.id);
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-bold border-2 border-[#1B1D21]" style="background:${cfg.badgeColor}; color:${cfg.badgeColor === '#D12E3C' ? '#FFF' : '#1B1D21'}">
+                🧱 ${shotLabel}
+              </span>
+              <span class="text-xs font-bold text-gray-400">#${cfg.id.toUpperCase()}</span>
+            </div>
+            <div class="bg-[#F6F4EE] rounded-2xl p-4 border-2 border-[#1B1D21]/15 mb-4">
+              ${getLayoutDiagramSVG(cfg.id)}
+            </div>
+            <h3 class="text-xl font-bold text-[#1B1D21]">${info.name}</h3>
+            <p class="text-xs text-gray-600 mt-1 leading-relaxed">${info.desc}</p>
+          </div>
+          <button class="mt-4 w-full lego-btn bg-[#F0B200] text-[#1B1D21] py-2.5 text-sm">
+            ${t.selectBtn}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 8. WEBCAM & CAPTURE LOGIC (NO GESTURE SENSOR)
+    // =========================================================================
+    let mediaStream = null;
+
+    async function initCamera() {
+      const video = document.getElementById('webcam-video');
+      const fallback = document.getElementById('camera-fallback');
+      try {
+        if (mediaStream) return;
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: 'user' },
+          audio: false
+        });
+        video.srcObject = mediaStream;
+        video.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } catch (err) {
+        video.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+    }
+
+    function setTimer(sec) {
+      playBrickClick();
+      state.timerSeconds = sec;
+      document.querySelectorAll('.timer-btn').forEach(btn => {
+        const val = Number(btn.dataset.timer);
+        btn.className = val === sec
+          ? 'timer-btn lego-btn bg-[#F0B200] px-2.5 py-1 text-xs'
+          : 'timer-btn lego-btn bg-white px-2.5 py-1 text-xs';
+      });
+    }
+
+    function toggleMirror() {
+      playBrickClick();
+      state.isMirrored = !state.isMirrored;
+      const video = document.getElementById('webcam-video');
+      video.classList.toggle('-scale-x-100', state.isMirrored);
+      updateUIText();
+    }
+
+    function renderFilterButtons() {
+      const container = document.getElementById('filter-buttons-container');
+      const t = I18N[currentLang];
+      container.innerHTML = '';
+
+      FILTERS.forEach(f => {
+        const active = state.activeFilter === f.id;
+        const btn = document.createElement('button');
+        btn.className = active
+          ? 'lego-btn bg-[#8AA5D0] text-[#1B1D21] px-3 py-1.5 text-xs'
+          : 'lego-btn bg-white text-[#1B1D21] px-3 py-1.5 text-xs';
+        btn.textContent = t.filtersList[f.id];
+        btn.onclick = () => {
+          playBrickClick();
+          state.activeFilter = f.id;
+          document.getElementById('webcam-video').style.filter = f.css;
+          document.getElementById('active-filter-badge').textContent = `Filter: ${t.filtersList[f.id]}`;
+          renderFilterButtons();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function startCaptureSequence() {
+      if (state.isCapturing) return;
+      if (state.capturedPhotos.length >= state.selectedLayout.shots) {
+        goToStep(3);
+        return;
+      }
+
+      const video = document.getElementById('webcam-video');
+      if (!mediaStream || video.readyState < 2) {
+        showToast(currentLang === 'en' ? 'Please allow camera or upload photos!' : 'Izinkan kamera atau unggah foto!', '📷');
+        return;
+      }
+
+      state.isCapturing = true;
+      const t = I18N[currentLang];
+      document.getElementById('btn-shutter').disabled = true;
+      document.getElementById('capture-hint').textContent = t.capturingHint;
+
+      if (state.timerSeconds === 0) {
+        snapPhotoFromVideo();
+        state.isCapturing = false;
+        document.getElementById('btn-shutter').disabled = false;
+        document.getElementById('capture-hint').textContent = t.captureHint;
+        return;
+      }
+
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-number');
+      let remaining = state.timerSeconds;
+
+      overlay.classList.remove('hidden');
+      numEl.textContent = remaining;
+      playBeep(false);
+
+      const interval = setInterval(() => {
+        remaining--;
+        if (remaining > 0) {
+          numEl.textContent = remaining;
+          playBeep(false);
+        } else {
+          clearInterval(interval);
+          overlay.classList.add('hidden');
+          playBeep(true);
+          snapPhotoFromVideo();
+          state.isCapturing = false;
+          document.getElementById('btn-shutter').disabled = false;
+          document.getElementById('capture-hint').textContent = t.captureHint;
+        }
+      }, 1000);
+    }
+
+    function snapPhotoFromVideo() {
+      const video = document.getElementById('webcam-video');
+      const helper = document.getElementById('capture-helper-canvas');
+      const ctx = helper.getContext('2d');
+
+      const vw = video.videoWidth || 800;
+      const vh = video.videoHeight || 600;
+      helper.width = vw;
+      helper.height = vh;
+
+      // Flash & Sound
+      playShutterSound();
+      const flash = document.getElementById('flash-overlay');
+      flash.classList.remove('flash-active');
+      void flash.offsetWidth;
+      flash.classList.add('flash-active');
+
+      ctx.save();
+      const filterObj = FILTERS.find(f => f.id === state.activeFilter);
+      ctx.filter = filterObj ? filterObj.css : 'none';
+
+      if (state.isMirrored) {
+        ctx.translate(vw, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, vw, vh);
+      ctx.restore();
+
+      const dataUrl = helper.toDataURL('image/jpeg', 0.92);
+      state.capturedPhotos.push(dataUrl);
+      updateCaptureUI();
+
+      // Auto-advance to Studio if all shots completed!
+      if (state.capturedPhotos.length === state.selectedLayout.shots) {
+        setTimeout(() => goToStep(3), 550);
+      }
+    }
+
+    function handleFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const needed = state.selectedLayout.shots - state.capturedPhotos.length;
+      const toProcess = files.slice(0, needed > 0 ? needed : state.selectedLayout.shots);
+
+      if (needed <= 0) {
+        state.capturedPhotos = [];
+      }
+
+      toProcess.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          // Apply selected filter via offscreen canvas
+          const img = new Image();
+          img.onload = () => {
+            const helper = document.getElementById('capture-helper-canvas');
+            const ctx = helper.getContext('2d');
+            helper.width = img.width;
+            helper.height = img.height;
+            const filterObj = FILTERS.find(f => f.id === state.activeFilter);
+            ctx.filter = filterObj ? filterObj.css : 'none';
+            ctx.drawImage(img, 0, 0);
+            state.capturedPhotos.push(helper.toDataURL('image/jpeg', 0.92));
+            updateCaptureUI();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function retakeLastShot() {
+      if (!state.capturedPhotos.length) return;
+      playBrickClick();
+      state.capturedPhotos.pop();
+      updateCaptureUI();
+    }
+
+    function resetAllShots() {
+      playBrickClick();
+      state.capturedPhotos = [];
+      updateCaptureUI();
+      showToast(I18N[currentLang].toastCleared, '🗑️');
+    }
+
+    function updateCaptureUI() {
+      const t = I18N[currentLang];
+      const total = state.selectedLayout.shots;
+      const count = state.capturedPhotos.length;
+      const layoutName = t.layouts[state.selectedLayout.id].name;
+
+      document.getElementById('selected-layout-badge').textContent = `${layoutName} (${total} ${total === 1 ? t.shotSingular : t.shotsSuffix})`;
+      document.getElementById('shot-progress-pill').textContent = `SHOT ${Math.min(count + 1, total)} / ${total}`;
+
+      const shutterLbl = document.getElementById('lbl-shutter');
+      shutterLbl.textContent = count === 0 ? t.shutter : (count < total ? t.shutterNext : t.decorate);
+
+      document.getElementById('btn-retake-last').classList.toggle('hidden', count === 0);
+      document.getElementById('btn-proceed-studio').disabled = count < total;
+
+      // Render thumbnail slots
+      const list = document.getElementById('captured-slots-list');
+      list.innerHTML = '';
+
+      for (let i = 0; i < total; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'aspect-square rounded-2xl border-3 border-[#1B1D21] overflow-hidden relative bg-[#F3EFE4] flex items-center justify-center';
+        if (state.capturedPhotos[i]) {
+          slot.innerHTML = `
+            <img src="${state.capturedPhotos[i]}" class="w-full h-full object-cover" />
+            <span class="absolute top-1.5 left-1.5 bg-[#F0B200] text-[#1B1D21] text-[10px] font-bold px-2 py-0.5 rounded-md border border-[#1B1D21]">#0${i + 1}</span>
+          `;
+        } else {
+          slot.innerHTML = `
+            <div class="text-center text-gray-400">
+              <div class="text-xl font-brick font-bold">#0${i + 1}</div>
+              <div class="text-[10px] font-bold uppercase">${currentLang === 'en' ? 'Empty' : 'Kosong'}</div>
+            </div>
+          `;
+        }
+        list.appendChild(slot);
+      }
+    }
+
+    // =========================================================================
+    // 9. LEGO STRIP RENDERER ENGINE (6 CUSTOM LEGO TEMPLATES)
+    // =========================================================================
+    function drawCoverImage(ctx, img, x, y, w, h) {
+      if (!img) {
+        ctx.fillStyle = '#E2E8F0';
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+
+      if (imgRatio > boxRatio) {
+        sw = img.height * boxRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / boxRatio;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function drawLegoStudsRow(ctx, startX, y, count, spacing, radius, theme) {
+      for (let i = 0; i < count; i++) {
+        const cx = startX + i * spacing;
+        // Shadow
+        ctx.beginPath();
+        ctx.arc(cx, y + 3, radius, 0, Math.PI * 2);
+        ctx.fillStyle = theme.studShadow;
+        ctx.fill();
+        // Stud body
+        ctx.beginPath();
+        ctx.arc(cx, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = theme.bg;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(27,29,33,0.35)';
+        ctx.stroke();
+        // Top highlight crescent
+        ctx.beginPath();
+        ctx.arc(cx - radius * 0.25, y - radius * 0.25, radius * 0.45, 0, Math.PI * 2);
+        ctx.fillStyle = theme.studHighlight;
+        ctx.fill();
+      }
+    }
+
+    function drawLegoBrickBadge(ctx, x, y, w, h, color, label) {
+      // Top studs on mini brick
+      const studW = 14, studH = 6;
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#1B1D21';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(x + w * 0.2, y - studH, studW, studH);
+      ctx.strokeRect(x + w * 0.2, y - studH, studW, studH);
+      ctx.fillRect(x + w * 0.65, y - studH, studW, studH);
+      ctx.strokeRect(x + w * 0.65, y - studH, studW, studH);
+
+      // Brick body
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.stroke();
+
+      if (label) {
+        ctx.fillStyle = color === '#D12E3C' ? '#FFFFFF' : '#1B1D21';
+        ctx.font = 'bold 14px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, x + w / 2, y + h / 2);
+      }
+    }
+
+    async function loadCapturedImages() {
+      return Promise.all(state.capturedPhotos.map(src => new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      })));
+    }
+
+    async function renderBaseStrip(targetCanvas = null) {
+      const canvas = targetCanvas || document.getElementById('strip-base-canvas');
+      const ctx = canvas.getContext('2d');
+      const cfg = state.selectedLayout;
+      const theme = BRICK_THEMES[state.brickTheme];
+      const caption = (document.getElementById('strip-caption-input').value || 'BRICKSHOT').toUpperCase();
+      const dateStr = new Date().toLocaleDateString(currentLang === 'id' ? 'id-ID' : 'en-US', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
+
+      canvas.width = cfg.width;
+      canvas.height = cfg.height;
+
+      const imgs = await loadCapturedImages();
+
+      // Base LEGO Plate Background
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, cfg.width, cfg.height);
+
+      // Subtle inner LEGO border bevel
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, cfg.width - 10, cfg.height - 10);
+
+      // ---------------- LAYOUT 1: BRICK SOLO (1 SHOT) ----------------
+      if (cfg.id === 'solo') {
+        drawLegoStudsRow(ctx, 55, 36, 9, 61, 14, theme);
+
+        // Decorative corner jagged LEGO brick foliage/star shape (inspired by ref #1)
+        ctx.fillStyle = theme.secondary;
+        ctx.strokeStyle = '#1B1D21';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(20, 20);
+        ctx.lineTo(155, 20);
+        ctx.lineTo(125, 62);
+        ctx.lineTo(175, 82);
+        ctx.lineTo(105, 112);
+        ctx.lineTo(85, 165);
+        ctx.lineTo(52, 122);
+        ctx.lineTo(20, 142);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Main Portrait Frame
+        const fx = 95, fy = 155, fw = 410, fh = 520;
+        ctx.fillStyle = '#1B1D21';
+        ctx.fillRect(fx + 8, fy + 8, fw, fh);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(fx, fy, fw, fh);
+        ctx.clip();
+        drawCoverImage(ctx, imgs[0], fx, fy, fw, fh);
+        ctx.restore();
+        ctx.strokeStyle = '#1B1D21';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(fx, fy, fw, fh);
+
+        // Floating Brick Badges
+        drawLegoBrickBadge(ctx, 42, 340, 118, 44, '#8AA5D0', "IT'S LEGO!");
+        drawLegoBrickBadge(ctx, 435, 595, 125, 44, theme.accent, "BRICK DAY");
+
+        // Bottom Studs & Caption
+        drawLegoStudsRow(ctx, 55, 795, 9, 61, 14, theme);
+        ctx.fillStyle = theme.text;
+        ctx.font = 'bold 26px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(caption, cfg.width / 2, 725);
+        if (state.showDate) {
+          ctx.font = 'bold 15px "Space Grotesk", sans-serif';
+          ctx.fillText(dateStr, cfg.width / 2, 754);
+        }
+      }
+
+      // ---------------- LAYOUT 2: MINIFIG COLLAGE (3 SHOTS) ----------------
+      else if (cfg.id === 'collage') {
+        // Right Clean Cream LEGO Baseplate Panel (NO repeating text)
+        const creamTheme = BRICK_THEMES.cream;
+        ctx.fillStyle = '#FFFDF7';
+        ctx.fillRect(395, 0, 205, cfg.height);
+        ctx.strokeStyle = '#1B1D21';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(395, 0);
+        ctx.lineTo(395, cfg.height);
+        ctx.stroke();
+
+        // Clean LEGO baseplate studs grid on the right cream panel
+        for (let sy = 42; sy <= 755; sy += 58) {
+          drawLegoStudsRow(ctx, 435, sy, 3, 62, 12, creamTheme);
+        }
+
+        // Decorative mini LEGO bricks on the right panel (pure visual accents, no text)
+        drawLegoBrickBadge(ctx, 485, 86, 84, 30, '#8AA5D0', '');
+        drawLegoBrickBadge(ctx, 468, 692, 96, 32, '#55A867', '');
+
+        // Left Stud Pattern Column
+        drawLegoStudsRow(ctx, 45, 55, 6, 56, 13, theme);
+        drawLegoStudsRow(ctx, 45, 785, 6, 56, 13, theme);
+
+        // #1 Circular Frame with Bold Ring
+        const cx = 315, cy = 220, cr = 135;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr + 24, 0, Math.PI * 2);
+        ctx.fillStyle = theme.accent;
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#1B1D21';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+        ctx.clip();
+        drawCoverImage(ctx, imgs[0], cx - cr, cy - cr, cr * 2, cr * 2);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#1B1D21';
+        ctx.stroke();
+
+        // #1 Badge
+        drawLegoBrickBadge(ctx, 130, 175, 56, 36, '#FFFDF7', '#1');
+
+        // #2 Mini Square Frame (Left)
+        const mx = 42, my = 290, ms = 115;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(mx, my, ms, ms);
+        ctx.clip();
+        drawCoverImage(ctx, imgs[1], mx, my, ms, ms);
+        ctx.restore();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#1B1D21';
+        ctx.strokeRect(mx, my, ms, ms);
+
+        // #3 Main Square Frame (Bottom Center)
+        const bx = 145, by = 415, bw = 270, bh = 310;
+        ctx.fillStyle = '#1B1D21';
+        ctx.fillRect(bx + 7, by + 7, bw, bh);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx, by, bw, bh);
+        ctx.clip();
+        drawCoverImage(ctx, imgs[2], bx, by, bw, bh);
+        ctx.restore();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#1B1D21';
+        ctx.strokeRect(bx, by, bw, bh);
+        drawLegoBrickBadge(ctx, 392, 550, 56, 36, '#8AA5D0', '#3');
+
+        // Bottom Caption Bar
+        ctx.fillStyle = '#1B1D21';
+        ctx.fillRect(0, 792, cfg.width, 48);
+        ctx.fillStyle = '#F0B200';
+        ctx.font = 'bold 20px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${caption} ${state.showDate ? '• ' + dateStr : ''}`, cfg.width / 2, 822);
+      }
+
+      // ---------------- LAYOUT 3: STUD SHOWCASE (4 SHOTS) ----------------
+      else if (cfg.id === 'showcase') {
+        // Top Hero Photo
+        const hx = 28, hy = 28, hw = 544, hh = 420;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(hx, hy, hw, hh, 12);
+        ctx.clip();
+        drawCoverImage(ctx, imgs[0], hx, hy, hw, hh);
+        ctx.restore();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#1B1D21';
+        ctx.strokeRect(hx, hy, hw, hh);
+
+        // Center LEGO Brick Ribbon Bar (inspired by ref #3)
+        drawLegoBrickBadge(ctx, 195, 434, 210, 38, theme.secondary, caption);
+
+        // Studs row above thumbnails
+        drawLegoStudsRow(ctx, 52, 502, 9, 62, 11, theme);
+
+        // 3 Square Bottom Thumbnails (#01, #02, #03)
+        const thumbW = 162, thumbH = 210, startX = 34, gap = 23, ty = 532;
+        for (let i = 0; i < 3; i++) {
+          const x = startX + i * (thumbW + gap);
+          ctx.fillStyle = '#1B1D21';
+          ctx.fillRect(x + 5, ty + 5, thumbW, thumbH);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, ty, thumbW, thumbH);
+          ctx.clip();
+          drawCoverImage(ctx, imgs[i + 1], x, ty, thumbW, thumbH);
+          ctx.restore();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#1B1D21';
+          ctx.strokeRect(x, ty, thumbW, thumbH);
+
+          // Label (01), (02), (03)
+          ctx.fillStyle = theme.text;
+          ctx.font = 'bold 18px "Fredoka", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`(0${i + 1})`, x + thumbW / 2, ty + thumbH + 30);
+        }
+
+        if (state.showDate) {
+          ctx.fillStyle = theme.text;
+          ctx.font = 'bold 14px "Space Grotesk", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(dateStr, cfg.width / 2, 812);
+        }
+      }
+
+      // ---------------- LAYOUT 4: CLASSIC 4-BRICK STRIP (4 SHOTS) ----------------
+      else if (cfg.id === 'classic4') {
+        drawLegoStudsRow(ctx, 46, 26, 6, 65, 12, theme);
+        const fx = 34, fw = 352, fh = 215, startY = 54, gap = 24;
+
+        for (let i = 0; i < 4; i++) {
+          const y = startY + i * (fh + gap);
+          ctx.fillStyle = '#1B1D21';
+          ctx.fillRect(fx + 6, y + 6, fw, fh);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(fx, y, fw, fh);
+          ctx.clip();
+          drawCoverImage(ctx, imgs[i], fx, y, fw, fh);
+          ctx.restore();
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#1B1D21';
+          ctx.strokeRect(fx, y, fw, fh);
+        }
+
+        // Bottom LEGO Plate Label
+        ctx.fillStyle = theme.text;
+        ctx.font = 'bold 24px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(caption, cfg.width / 2, 1042);
+        if (state.showDate) {
+          ctx.font = 'bold 14px "Space Grotesk", sans-serif';
+          ctx.fillText(dateStr, cfg.width / 2, 1068);
+        }
+        drawLegoStudsRow(ctx, 46, 1096, 6, 65, 11, theme);
+      }
+
+      // ---------------- LAYOUT 5: 2x2 BASEPLATE GRID (4 SHOTS) ----------------
+      else if (cfg.id === 'grid2x2') {
+        drawLegoStudsRow(ctx, 50, 32, 11, 66, 13, theme);
+        const positions = [
+          { x: 36, y: 66 },
+          { x: 394, y: 66 },
+          { x: 36, y: 418 },
+          { x: 394, y: 418 }
+        ];
+        const bw = 330, bh = 326;
+
+        positions.forEach((pos, idx) => {
+          ctx.fillStyle = '#1B1D21';
+          ctx.fillRect(pos.x + 6, pos.y + 6, bw, bh);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(pos.x, pos.y, bw, bh);
+          ctx.clip();
+          drawCoverImage(ctx, imgs[idx], pos.x, pos.y, bw, bh);
+          ctx.restore();
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#1B1D21';
+          ctx.strokeRect(pos.x, pos.y, bw, bh);
+        });
+
+        // Center LEGO Connector Stud Badge
+        drawLegoBrickBadge(ctx, 326, 388, 108, 34, theme.accent, '2x2 BRICK');
+
+        ctx.fillStyle = theme.text;
+        ctx.font = 'bold 28px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${caption} ${state.showDate ? '• ' + dateStr : ''}`, cfg.width / 2, 796);
+      }
+
+      // ---------------- LAYOUT 6: BRICK PANORAMA (3 SHOTS) ----------------
+      else if (cfg.id === 'panorama') {
+        drawLegoStudsRow(ctx, 45, 28, 15, 66, 12, theme);
+        const fw = 304, fh = 310, startX = 32, gap = 22, fy = 56;
+
+        for (let i = 0; i < 3; i++) {
+          const x = startX + i * (fw + gap);
+          ctx.fillStyle = '#1B1D21';
+          ctx.fillRect(x + 6, fy + 6, fw, fh);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, fy, fw, fh);
+          ctx.clip();
+          drawCoverImage(ctx, imgs[i], x, fy, fw, fh);
+          ctx.restore();
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#1B1D21';
+          ctx.strokeRect(x, fy, fw, fh);
+        }
+
+        ctx.fillStyle = theme.text;
+        ctx.font = 'bold 26px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${caption} ${state.showDate ? '• ' + dateStr : ''}`, cfg.width / 2, 412);
+        drawLegoStudsRow(ctx, 45, 438, 15, 66, 11, theme);
+      }
+    }
+
+    function toggleDateStamp() {
+      playBrickClick();
+      state.showDate = !state.showDate;
+      updateUIText();
+      renderBaseStrip();
+    }
+
+    // =========================================================================
+    // 10. INTERACTIVE STICKER SYSTEM (DRAG, SCALE, ROTATE, DELETE)
+    // =========================================================================
+    function switchStickerTab(tabKey) {
+      playBrickClick();
+      state.activeStickerTab = tabKey;
+      document.getElementById('tab-craft').className = tabKey === 'craft'
+        ? 'lego-btn bg-[#F0B200] text-[#1B1D21] py-2 px-3 text-xs sm:text-sm flex items-center justify-center gap-1.5'
+        : 'lego-btn bg-white text-[#1B1D21] py-2 px-3 text-xs sm:text-sm flex items-center justify-center gap-1.5';
+      document.getElementById('tab-fishcat').className = tabKey === 'fishcat'
+        ? 'lego-btn bg-[#F0B200] text-[#1B1D21] py-2 px-3 text-xs sm:text-sm flex items-center justify-center gap-1.5'
+        : 'lego-btn bg-white text-[#1B1D21] py-2 px-3 text-xs sm:text-sm flex items-center justify-center gap-1.5';
+      renderStickerPalette();
+    }
+
+    function renderStickerPalette() {
+      const grid = document.getElementById('sticker-palette-grid');
+      grid.innerHTML = '';
+      const items = STICKER_PACKS[state.activeStickerTab] || [];
+
+      items.forEach(st => {
+        const btn = document.createElement('button');
+        btn.className = 'aspect-square p-2 rounded-xl bg-white border-2 border-[#1B1D21]/20 hover:border-[#1B1D21] hover:bg-[#F0B200]/20 transition flex items-center justify-center';
+        btn.title = st.name;
+        btn.innerHTML = st.svg;
+        btn.onclick = () => addStickerToStrip(st.id);
+        grid.appendChild(btn);
+      });
+    }
+
+    function addStickerToStrip(stickerId) {
+      playBrickClick();
+      const uid = 'st_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      state.placedStickers.push({
+        uid,
+        stickerId,
+        xPercent: 50 + (Math.random() * 14 - 7),
+        yPercent: 50 + (Math.random() * 14 - 7),
+        scale: 1,
+        rotation: Math.floor(Math.random() * 20 - 10)
+      });
+      state.selectedStickerUid = uid;
+      renderPlacedStickers();
+      showToast(I18N[currentLang].toastStickerAdded, '✨');
+    }
+
+    function renderPlacedStickers() {
+      const layer = document.getElementById('sticker-overlay-layer');
+      layer.innerHTML = '';
+
+      const allStickers = Object.values(STICKER_PACKS).flat();
+
+      state.placedStickers.forEach(item => {
+        const def = allStickers.find(s => s.id === item.stickerId);
+        if (!def) return;
+
+        const el = document.createElement('div');
+        el.className = `sticker-item absolute w-20 h-20 flex items-center justify-center ${state.selectedStickerUid === item.uid ? 'sticker-selected' : ''}`;
+        el.style.left = `${item.xPercent}%`;
+        el.style.top = `${item.yPercent}%`;
+        el.style.transform = `translate(-50%, -50%) scale(${item.scale}) rotate(${item.rotation}deg)`;
+        el.innerHTML = def.svg;
+
+        // Pointer drag handling (mouse + touch)
+        el.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          state.selectedStickerUid = item.uid;
+          renderPlacedStickers();
+
+          const rect = layer.getBoundingClientRect();
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const origX = item.xPercent;
+          const origY = item.yPercent;
+
+          const onMove = moveEvt => {
+            const dx = ((moveEvt.clientX - startX) / rect.width) * 100;
+            const dy = ((moveEvt.clientY - startY) / rect.height) * 100;
+            item.xPercent = Math.max(5, Math.min(95, origX + dx));
+            item.yPercent = Math.max(5, Math.min(95, origY + dy));
+            const target = layer.querySelector(`[data-uid="${item.uid}"]`);
+            if (target) {
+              target.style.left = `${item.xPercent}%`;
+              target.style.top = `${item.yPercent}%`;
+            }
+          };
+
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+          };
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+
+        el.dataset.uid = item.uid;
+        layer.appendChild(el);
+      });
+
+      const bar = document.getElementById('sticker-controls-bar');
+      bar.classList.toggle('hidden', !state.selectedStickerUid);
+    }
+
+    // Deselect sticker when clicking empty strip background
+    document.getElementById('sticker-overlay-layer').addEventListener('pointerdown', () => {
+      state.selectedStickerUid = null;
+      renderPlacedStickers();
+    });
+
+    function transformSelectedSticker(prop, delta) {
+      const item = state.placedStickers.find(s => s.uid === state.selectedStickerUid);
+      if (!item) return;
+      playBrickClick();
+      if (prop === 'scale') {
+        item.scale = Math.max(0.4, Math.min(2.6, item.scale * delta));
+      } else if (prop === 'rotate') {
+        item.rotation = (item.rotation + delta) % 360;
+      }
+      renderPlacedStickers();
+    }
+
+    function deleteSelectedSticker() {
+      if (!state.selectedStickerUid) return;
+      playBrickClick();
+      state.placedStickers = state.placedStickers.filter(s => s.uid !== state.selectedStickerUid);
+      state.selectedStickerUid = null;
+      renderPlacedStickers();
+    }
+
+    function clearAllStickers() {
+      playBrickClick();
+      state.placedStickers = [];
+      state.selectedStickerUid = null;
+      renderPlacedStickers();
+    }
+
+    // =========================================================================
+    // 11. HIGH-RESOLUTION PNG EXPORT (BASE STRIP + VECTOR STICKERS)
+    // =========================================================================
+    async function downloadStripPNG() {
+      playBrickClick();
+      const exportCanvas = document.createElement('canvas');
+      await renderBaseStrip(exportCanvas);
+      const ctx = exportCanvas.getContext('2d');
+
+      const stageRect = document.getElementById('sticker-overlay-layer').getBoundingClientRect();
+      const ratioScale = exportCanvas.width / (stageRect.width || exportCanvas.width);
+      const baseStickerSize = 80 * ratioScale; // matches w-20 (80px)
+
+      for (const item of state.placedStickers) {
+        const img = stickerImageCache[item.stickerId];
+        if (!img) continue;
+
+        const cx = (item.xPercent / 100) * exportCanvas.width;
+        const cy = (item.yPercent / 100) * exportCanvas.height;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((item.rotation * Math.PI) / 180);
+        ctx.scale(item.scale, item.scale);
+        ctx.drawImage(img, -baseStickerSize / 2, -baseStickerSize / 2, baseStickerSize, baseStickerSize);
+        ctx.restore();
+      }
+
+      const link = document.createElement('a');
+      link.download = `BRICKSHOT_${state.selectedLayout.id}_${Date.now()}.png`;
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+
+      showToast(I18N[currentLang].toastDownloaded, '🎉');
+    }
+  </script>
+</body>
+</html>
